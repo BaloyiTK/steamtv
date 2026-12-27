@@ -22,7 +22,7 @@ footer{border-top:1px solid #ffffff12;padding:22px 0 30px;color:var(--muted);fon
 <main class="wrap">
 <section class="section" id="matches">
  <div class="section-head"><div><h1>Sports streams</h1><div class="sub">Live events and upcoming fixtures across every available sport.</div></div><div class="match-total"><strong id="match-count">—</strong><span>matches</span></div></div>
- <div class="toolbar"><div class="search"><input id="search" type="search" placeholder="Search teams, events or competitions…" aria-label="Search sports"></div><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="live">● Live</button><button class="filter" data-filter="upcoming">Upcoming</button><select id="sport-filter" class="filter" aria-label="Filter by sport"><option value="all">All sports</option></select></div>
+ <div class="toolbar"><div class="search"><input id="search" type="search" placeholder="Search teams, events or competitions…" aria-label="Search sports"></div><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="live">● Live matches</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="channels">Channels</button><select id="sport-filter" class="filter" aria-label="Filter by sport"><option value="all">All sports</option></select></div>
  <div class="grid" id="match-grid"><div class="empty"><strong>Loading sports…</strong>Connecting to the sports feed.</div></div>
 </section>
 </main>
@@ -47,6 +47,7 @@ function flattenStreams(data){
 function sportName(s){return String(s.category_name||s.category||'Other').trim();}
 const NON_SPORT_CATEGORIES=new Set(['24/7 streams','miscellaneous','news','entertainment']);
 function isSport(s){return !NON_SPORT_CATEGORIES.has(sportName(s).toLowerCase());}
+function isChannel(s){return String(s.tag||'').toLowerCase().includes('24/7 channel');}
 function parseFeedDate(value){
  if(value===null||value===undefined||value==='')return null;
  const n=Number(value);
@@ -79,16 +80,17 @@ function safe(v){
 function render(){
  const q=$('#search').value.trim().toLowerCase();
  const sports=streams.filter(isSport);
- const list=sports.filter(s=>selectedSport==='all'||sportName(s).toLowerCase()===selectedSport.toLowerCase()).filter(s=>filter==='all'||(filter==='live'?liveNow(s):!liveNow(s))).filter(s=>!q||[s.name,s.title,s.category_name,s.tag,s.uri_name].join(' ').toLowerCase().includes(q));
+ const list=sports.filter(s=>selectedSport==='all'||sportName(s).toLowerCase()===selectedSport.toLowerCase()).filter(s=>filter==='all'||(filter==='channels'?isChannel(s):filter==='live'?(!isChannel(s)&&liveNow(s)):(!isChannel(s)&&!liveNow(s)))).filter(s=>!q||[s.name,s.title,s.category_name,s.tag,s.uri_name].join(' ').toLowerCase().includes(q));
  $('#match-count').textContent=sports.length;
  if(!list.length){
   $('#match-grid').innerHTML='<div class="empty"><strong>No sports listings in this filter</strong>Try All or check back when more fixtures are listed.</div>';
   return;
  }
  $('#match-grid').innerHTML=list.map((s,i)=>{
-  const live=liveNow(s),when=dateOf(s),poster=s.poster||'',url=s.iframe||'';
-  const time=when?when.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Schedule to be confirmed';
-  return '<article class="match"><div class="poster">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'<span class="poster-mark">⚽</span>')+'<span class="tag '+(live?'':'upcoming')+'">'+(live?'● LIVE':'UPCOMING')+'</span></div><div class="match-body"><div class="league">'+safe(s.category_name||'SPORT')+'</div><h3>'+safe(s.name||s.title||'Sports event')+'</h3><div class="meta">'+safe(time)+'</div><div class="match-foot"><span class="meta">'+(live?'Live now':'Match listing')+'</span><button class="watch" '+(!url?'disabled':'')+' data-stream="'+i+'">'+(url?'Open stream':'Unavailable')+'</button></div></div></article>';
+  const channel=isChannel(s),live=!channel&&liveNow(s),when=dateOf(s),poster=s.poster||'',url=s.iframe||'';
+  const time=channel?'Continuous sports channel':when?when.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Schedule to be confirmed';
+  const label=channel?'24/7 CHANNEL':live?'● LIVE':'UPCOMING';
+  return '<article class="match"><div class="poster">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'<span class="poster-mark">⚽</span>')+'<span class="tag '+(live?'':'upcoming')+'">'+label+'</span></div><div class="match-body"><div class="league">'+safe(s.category_name||'SPORT')+'</div><h3>'+safe(s.name||s.title||'Sports event')+'</h3><div class="meta">'+safe(time)+'</div><div class="match-foot"><span class="meta">'+(channel?'24/7 channel':live?'Live match':'Scheduled event')+'</span><button class="watch" '+(!url?'disabled':'')+' data-stream="'+i+'">'+(url?'Open stream':'Unavailable')+'</button></div></div></article>';
  }).join('');
  document.querySelectorAll('[data-stream]').forEach(button=>button.addEventListener('click',()=>{
   const s=list[Number(button.dataset.stream)],url=s.iframe||'';
