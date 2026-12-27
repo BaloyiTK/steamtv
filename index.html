@@ -169,8 +169,6 @@ function safe(v){
 function render(){
  const q=$('#search').value.trim().toLowerCase();
  const sports=streams.filter(isSport);
- const liveCount=sports.filter(s=>!isChannel(s)&&liveNow(s)).length;
- $('#hero-live-count').textContent=liveCount;
  const list=sports.filter(s=>selectedSport==='all'||sportName(s).toLowerCase()===selectedSport.toLowerCase()).filter(s=>filter==='all'||(filter==='channels'?isChannel(s):filter==='live'?(!isChannel(s)&&liveNow(s)):(!isChannel(s)&&!liveNow(s)))).filter(s=>!q||[s.name,s.title,s.category_name,s.tag,s.uri_name].join(' ').toLowerCase().includes(q));
  $('#match-count').textContent=sports.length;
  if(!list.length){
