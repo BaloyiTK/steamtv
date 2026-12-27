@@ -75,12 +75,12 @@ function render(){
   return;
  }
  $('#match-grid').innerHTML=list.map((s,i)=>{
-  const live=liveNow(s),when=dateOf(s),poster=s.poster||'',url=s.iframe||s.url||s.stream_url||s.embed_url||'';
+  const live=liveNow(s),when=dateOf(s),poster=s.poster||'',url=s.iframe||'';
   const time=when?when.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Schedule to be confirmed';
   return '<article class="match"><div class="poster">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'<span class="poster-mark">⚽</span>')+'<span class="tag '+(live?'':'upcoming')+'">'+(live?'● LIVE':'UPCOMING')+'</span></div><div class="match-body"><div class="league">'+safe(s.category_name||'SPORT')+'</div><h3>'+safe(s.name||s.title||'Sports event')+'</h3><div class="meta">'+safe(time)+'</div><div class="match-foot"><span class="meta">'+(live?'Live now':'Match listing')+'</span><button class="watch" '+(!url?'disabled':'')+' data-stream="'+i+'">'+(url?'Open stream':'Unavailable')+'</button></div></div></article>';
  }).join('');
  document.querySelectorAll('[data-stream]').forEach(button=>button.addEventListener('click',()=>{
-  const s=list[Number(button.dataset.stream)],url=s.iframe||s.url||s.stream_url||s.embed_url||'';
+  const s=list[Number(button.dataset.stream)],url=s.iframe||'';
   if(!url)return;
   const parsed=new URL(url,location.href);
   if(parsed.protocol!=='https:'&&parsed.protocol!=='http:')return;
