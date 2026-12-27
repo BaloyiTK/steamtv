@@ -17,19 +17,91 @@ footer{border-top:1px solid #ffffff12;padding:22px 0 30px;color:var(--muted);fon
 .modal{position:fixed;inset:0;background:#000c;z-index:30;display:none;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-box{width:min(1000px,100%);background:#0a1511;border:1px solid var(--line);border-radius:16px;overflow:hidden}.modal-head{padding:13px 17px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.modal-head button{background:none;border:0;color:white;font-size:24px}.player{aspect-ratio:16/9;background:#000}.player iframe{width:100%;height:100%;border:0}.modal-note{padding:10px 15px;color:var(--muted);font-size:11px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.wrap{width:min(100% - 28px,1200px)}header{height:66px}.section{padding-top:26px}.section h1{font-size:27px}.header-actions{gap:9px}.status{font-size:10px}.grid{grid-template-columns:1fr}.toolbar{gap:7px}.filter{padding:9px 11px}}
+
+/* Stream Corner broadcast-grade refresh */
+:root{--lime:#c6ff72;--lime-dim:#8fce4c;--ink:#050b09;--surface:#0c1712}
+body{background:radial-gradient(ellipse at 82% -12%,#254c35 0,transparent 34%),radial-gradient(ellipse at 0% 45%,#10251a 0,transparent 28%),var(--bg)}
+header{background:rgba(5,13,10,.86);border-bottom-color:#b7f36b20}
+.logo{border-radius:11px;box-shadow:0 0 26px #b7f36b30}
+.brand{letter-spacing:-.9px}
+.nav:after{content:"LIVE SPORTS • EVERYWHERE";font-size:10px;font-weight:800;letter-spacing:.18em;color:#7d9486;margin-left:auto;margin-right:22px}
+.section{padding:28px 0 68px}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:24px;align-items:center;padding:34px 36px;margin:0 0 30px;border:1px solid #b7f36b32;border-radius:22px;background:linear-gradient(112deg,#14271d 0%,#0d1b14 52%,#101b15 100%);box-shadow:0 22px 70px #0004}
+.hero:before{content:"";position:absolute;z-index:-1;width:430px;height:430px;border-radius:50%;right:8%;top:-270px;background:#b7f36b18;filter:blur(8px)}
+.hero-kicker{display:flex;align-items:center;gap:9px;color:var(--green);font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}
+.hero-kicker:before{content:"";width:22px;height:2px;background:var(--green)}
+.hero h1{font-size:clamp(34px,5vw,56px);line-height:.99;letter-spacing:-.065em;margin:14px 0 13px;max-width:620px}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero-copy{max-width:490px;color:#a9b9ae;font-size:14px;line-height:1.7}
+.hero-actions{display:flex;gap:11px;align-items:center;margin-top:22px;flex-wrap:wrap}
+.hero-cta{display:inline-flex;align-items:center;gap:9px;background:var(--green);color:#10200e;text-decoration:none;border-radius:9px;padding:11px 16px;font-size:12px;font-weight:900}
+.hero-secondary{color:#c4d0c8;text-decoration:none;font-size:12px;font-weight:750;padding:10px}
+.hero-visual{min-height:190px;position:relative;display:flex;align-items:center;justify-content:center}
+.orbit{position:absolute;width:220px;height:220px;border:1px solid #b7f36b24;border-radius:50%;box-shadow:0 0 0 28px #b7f36b08,0 0 0 58px #b7f36b05}
+.hero-ball{font-size:112px;filter:drop-shadow(0 18px 24px #0008);transform:rotate(-17deg)}
+.hero-stat{position:absolute;right:0;bottom:2px;padding:12px 15px;border:1px solid #ffffff20;border-radius:12px;background:#08120ddd;backdrop-filter:blur(12px)}
+.hero-stat strong{display:block;font-size:22px;line-height:1.1;color:var(--green)}
+.hero-stat span{font-size:9px;color:#a9b9ae;text-transform:uppercase;letter-spacing:.15em;font-weight:800}
+.section-head{margin-bottom:17px}
+.section h2{font-size:21px;letter-spacing:-.04em;margin:0}
+.section-intro{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:0 0 15px}
+.section-intro p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.sport-rail{display:flex;gap:8px;overflow:auto;padding:2px 0 15px;scrollbar-width:thin;scrollbar-color:#314b3a transparent}
+.sport-chip{white-space:nowrap;border:1px solid var(--line);background:#0b1711;color:#aebdb3;padding:8px 13px;border-radius:999px;font-size:11px;font-weight:800}
+.sport-chip.active{border-color:#b7f36b70;background:#b7f36b16;color:var(--green)}
+.toolbar{padding:13px;border:1px solid #ffffff10;border-radius:14px;background:#0b1510;margin-bottom:18px}
+.search input{border-radius:9px;background:#07110d}
+.filter{border-radius:9px;font-size:11px}
+.grid{gap:17px}
+.match{border-radius:17px;background:linear-gradient(155deg,#14231c,#0a1410);box-shadow:0 8px 25px #0002}
+.match:hover{transform:translateY(-4px);box-shadow:0 16px 35px #0005;border-color:#8fce4c88}
+.poster{height:172px;background:radial-gradient(circle at 50% 40%,#2d5138,#101b14 70%)}
+.poster:before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#ffffff09,transparent 45%)}
+.poster-mark{font-size:46px;filter:drop-shadow(0 8px 12px #0008)}
+.match-body{padding:17px}
+.match h3{font-size:18px;letter-spacing:-.025em;margin:8px 0 6px}
+.league{font-size:10px;letter-spacing:.15em}
+.tag{border-radius:999px;padding:5px 9px;font-size:9px}
+.watch{border-radius:999px;padding:9px 15px;transition:.2s}
+.watch:hover{background:#d4ff9c;transform:translateY(-1px)}
+.match-foot{margin-top:17px}
+.live-pulse{display:inline-block;width:7px;height:7px;background:#ff5757;border-radius:50%;margin-right:5px;box-shadow:0 0 0 4px #ff575722}
+.listing-title{display:flex;align-items:center;gap:10px}
+.listing-title .count-pill{font-size:10px;color:#b9c8be;border:1px solid var(--line);border-radius:999px;padding:4px 8px}
+.modal{backdrop-filter:blur(9px)}
+.modal-box{border-radius:18px;border-color:#b7f36b40;box-shadow:0 30px 100px #000b}
+.modal-head{background:linear-gradient(90deg,#12251a,#0a1510);padding:15px 19px}
+.player-brand{display:flex;align-items:center;gap:10px}
+.player-brand-mark{width:28px;height:28px;border-radius:8px;background:var(--green);color:#10200e;display:grid;place-items:center;font-size:13px}
+.player-live{font-size:9px;letter-spacing:.14em;color:#ff7777;font-weight:900;margin-left:8px}
+.modal-note{background:#09120e;padding:12px 17px}
+footer{background:#050d09}
+@media(max-width:760px){.nav:after{display:none}.hero{grid-template-columns:1fr;padding:27px 24px}.hero-visual{min-height:125px}.hero-ball{font-size:78px}.orbit{width:150px;height:150px}.hero-stat{right:5%;bottom:-2px}.hero h1{font-size:39px}.section{padding-top:20px}}
+@media(max-width:560px){.hero{padding:24px 19px;border-radius:17px;gap:4px}.hero h1{font-size:36px}.hero-copy{font-size:13px}.hero-visual{min-height:112px}.hero-ball{font-size:72px}.hero-stat{padding:9px 12px}.hero-stat strong{font-size:18px}.section-intro{align-items:start;flex-direction:column}.toolbar{padding:10px}.search{flex-basis:100%}.grid{gap:13px}.poster{height:185px}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="logo">▶</span>STREAM CORNER</a><div class="header-actions"><span class="status"><span class="dot" id="status-dot"></span><span id="api-status">Connecting…</span></span><button class="refresh" id="refresh-button" aria-label="Refresh matches" title="Refresh matches">↻</button></div></div></header>
 <main class="wrap">
 <section class="section" id="matches">
- <div class="section-head"><div><h1>Sports streams</h1><div class="sub">Live events and upcoming fixtures across every available sport.</div></div><div class="match-total"><strong id="match-count">—</strong><span>matches</span></div></div>
- <div class="toolbar"><div class="search"><input id="search" type="search" placeholder="Search teams, events or competitions…" aria-label="Search sports"></div><button class="filter" data-filter="all">All</button><button class="filter active" data-filter="live">● Live matches</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="channels">Channels</button><select id="sport-filter" class="filter" aria-label="Filter by sport"><option value="all">All sports</option></select></div>
+ <div class="hero">
+  <div class="hero-content">
+   <div class="hero-kicker">The action is live</div>
+   <h1>Every sport.<br><em>One destination.</em></h1>
+   <div class="hero-copy">Find the live action, follow upcoming fixtures and explore sports channels from one streamlined viewing hub.</div>
+   <div class="hero-actions"><a class="hero-cta" href="#live-listings">Explore live events <span>↗</span></a><a class="hero-secondary" href="#sports-listings">Browse all sports</a></div>
+  </div>
+  <div class="hero-visual" aria-hidden="true"><div class="orbit"></div><div class="hero-ball">🏆</div><div class="hero-stat"><strong id="hero-live-count">—</strong><span>Live events now</span></div></div>
+ </div>
+ <div class="section-intro" id="live-listings"><div><div class="hero-kicker">Your live sports hub</div><h2>Find your next watch</h2><p>Live events first, with fixtures and channels one tap away.</p></div><div class="match-total"><strong id="match-count">—</strong><span>sports listings</span></div></div>
+ <div class="sport-rail" id="sport-rail" aria-label="Browse sports"><button class="sport-chip active" data-sport="all">All sports</button></div>
+ <div class="toolbar" id="sports-listings"><div class="search"><input id="search" type="search" placeholder="Search teams, events or competitions…" aria-label="Search sports"></div><button class="filter" data-filter="all">All</button><button class="filter active" data-filter="live">● Live matches</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="channels">Channels</button><select id="sport-filter" class="filter" aria-label="Filter by sport"><option value="all">All sports</option></select></div>
  <div class="grid" id="match-grid"><div class="empty"><strong>Loading sports…</strong>Connecting to the sports feed.</div></div>
 </section>
 </main>
 <footer><div class="wrap footer"><span>© <span id="year"></span> Stream Corner</span><span>Use streams only where authorised in your region.</span><span>Privacy-friendly, anonymised visitor analytics are enabled.</span></div></footer>
-<div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Stream player"><div class="modal-box"><div class="modal-head"><strong id="player-title">Now playing</strong><button aria-label="Close player" onclick="closePlayer()">×</button></div><div class="player" id="player-frame"></div><div class="modal-note">If this stream is unavailable or not authorised in your region, use an official broadcaster.</div></div></div>
+<div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Stream player"><div class="modal-box"><div class="modal-head"><div class="player-brand"><span class="player-brand-mark">▶</span><div><strong>STREAM CORNER</strong><div class="meta" id="player-title">Now playing</div></div><span class="player-live">● ON AIR</span></div><button aria-label="Close player" onclick="closePlayer()">×</button></div><div class="player" id="player-frame"></div><div class="modal-note">If this stream is unavailable or not authorised in your region, use an official broadcaster.</div></div></div>
 <script>
 const API_URL='/api/streams';
 let streams=[],filter='live',selectedSport='all';
@@ -79,9 +151,17 @@ function liveNow(s){
 function safe(v){
  return String(v==null?'':v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 }
+function updateSportRail(){
+ const categories=[...new Set(streams.filter(isSport).map(sportName))].sort((a,b)=>a.localeCompare(b));
+ const rail=$('#sport-rail');
+ rail.innerHTML='<button class="sport-chip '+(selectedSport==='all'?'active':'')+'" data-sport="all">All sports</button>'+categories.map(name=>'<button class="sport-chip '+(selectedSport.toLowerCase()===name.toLowerCase()?'active':'')+'" data-sport="'+safe(name)+'">'+safe(name)+'</button>').join('');
+ rail.querySelectorAll('[data-sport]').forEach(button=>button.addEventListener('click',()=>{selectedSport=button.dataset.sport;$('#sport-filter').value=selectedSport;updateSportRail();render();}));
+}
 function render(){
  const q=$('#search').value.trim().toLowerCase();
  const sports=streams.filter(isSport);
+ const liveCount=sports.filter(s=>!isChannel(s)&&liveNow(s)).length;
+ $('#hero-live-count').textContent=liveCount;
  const list=sports.filter(s=>selectedSport==='all'||sportName(s).toLowerCase()===selectedSport.toLowerCase()).filter(s=>filter==='all'||(filter==='channels'?isChannel(s):filter==='live'?(!isChannel(s)&&liveNow(s)):(!isChannel(s)&&!liveNow(s)))).filter(s=>!q||[s.name,s.title,s.category_name,s.tag,s.uri_name].join(' ').toLowerCase().includes(q));
  $('#match-count').textContent=sports.length;
  if(!list.length){
@@ -91,7 +171,7 @@ function render(){
  $('#match-grid').innerHTML=list.map((s,i)=>{
   const channel=isChannel(s),live=!channel&&liveNow(s),when=dateOf(s),poster=s.poster||'',url=s.iframe||'';
   const time=channel?'Continuous sports channel':when?when.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Schedule to be confirmed';
-  const label=channel?'24/7 CHANNEL':live?'● LIVE':'UPCOMING';
+  const label=channel?'24/7 CHANNEL':live?'<span class=\"live-pulse\"></span>LIVE':'UPCOMING';
   return '<article class="match"><div class="poster">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'<span class="poster-mark">⚽</span>')+'<span class="tag '+(live?'':'upcoming')+'">'+label+'</span></div><div class="match-body"><div class="league">'+safe(s.category_name||'SPORT')+'</div><h3>'+safe(s.name||s.title||'Sports event')+'</h3><div class="meta">'+safe(time)+'</div><div class="match-foot"><span class="meta">'+(channel?'24/7 channel':live?'Live match':'Scheduled event')+'</span><button class="watch" '+(!url?'disabled':'')+' data-stream="'+i+'">'+(url?'Open stream':'Unavailable')+'</button></div></div></article>';
  }).join('');
  document.querySelectorAll('[data-stream]').forEach(button=>button.addEventListener('click',()=>{
@@ -99,7 +179,7 @@ function render(){
   if(!url)return;
   const parsed=new URL(url,location.href);
   if(parsed.protocol!=='https:'&&parsed.protocol!=='http:')return;
-  $('#player-title').textContent=s.name||s.title||'Stream Corner player';
+  $('#player-title').textContent=s.name||s.title||'Now playing';
   $('#player-frame').innerHTML='';
   const frame=document.createElement('iframe');
   frame.src=parsed.href;frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;
@@ -122,8 +202,8 @@ async function loadStreams(){
   const sportSelect=$('#sport-filter'),previous=selectedSport;
   sportSelect.innerHTML='<option value="all">All sports</option>'+categories.map(name=>'<option value="'+safe(name)+'">'+safe(name)+'</option>').join('');
   if(categories.some(name=>name.toLowerCase()===previous.toLowerCase()))sportSelect.value=previous;else{selectedSport='all';sportSelect.value='all';}
-  status.textContent=streams.length+' feed items · '+count+' sports events · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  dot.classList.remove('off');render();
+  status.textContent='SPORTS FEED CONNECTED · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  dot.classList.remove('off');updateSportRail();render();
  }catch(error){
   status.textContent='Feed error · '+error.message;dot.classList.add('off');
   $('#match-grid').innerHTML='<div class="empty"><strong>We could not load the match feed</strong>'+safe(error.message)+'</div>';
