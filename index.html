@@ -79,29 +79,44 @@ footer{background:#050d09}
 @media(max-width:760px){.nav:after{display:none}.hero{grid-template-columns:1fr;padding:27px 24px}.hero-visual{min-height:125px}.hero-ball{font-size:78px}.orbit{width:150px;height:150px}.hero-stat{right:5%;bottom:-2px}.hero h1{font-size:39px}.section{padding-top:20px}}
 @media(max-width:560px){.hero{padding:24px 19px;border-radius:17px;gap:4px}.hero h1{font-size:36px}.hero-copy{font-size:13px}.hero-visual{min-height:112px}.hero-ball{font-size:72px}.hero-stat{padding:9px 12px}.hero-stat strong{font-size:18px}.section-intro{align-items:start;flex-direction:column}.toolbar{padding:10px}.search{flex-basis:100%}.grid{gap:13px}.poster{height:185px}}
 
+
+/* Simple, content-first layout */
+body{background:var(--bg)}
+header{background:#07110f;border-bottom:1px solid var(--line)}
+.nav:after{display:none}
+.logo{box-shadow:none;border-radius:9px}
+.section{padding:30px 0 55px}
+.section-head{margin-bottom:22px}
+.section h1{font-size:29px;letter-spacing:-.04em}
+.toolbar{padding:0;border:0;background:none;border-radius:0;margin-bottom:18px}
+.grid{gap:14px}
+.match{border-radius:12px;background:var(--panel);box-shadow:none}
+.match:hover{transform:translateY(-2px);box-shadow:none;border-color:#56734f}
+.poster{height:145px}
+.match-body{padding:14px}
+.match h3{font-size:16px}
+.tag{border-radius:5px}
+.watch{border-radius:7px}
+.modal{backdrop-filter:none}
+.modal-box{border-radius:12px;box-shadow:none}
+.modal-head{background:var(--panel);padding:13px 16px}
+.player-live,.player-brand-mark{display:none}
+footer{background:transparent}
+@media(max-width:560px){.section{padding-top:24px}.section h1{font-size:26px}.poster{height:165px}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="#"><span class="logo">▶</span>STREAM CORNER</a><div class="header-actions"><span class="status"><span class="dot" id="status-dot"></span><span id="api-status">Connecting…</span></span><button class="refresh" id="refresh-button" aria-label="Refresh matches" title="Refresh matches">↻</button></div></div></header>
 <main class="wrap">
 <section class="section" id="matches">
- <div class="hero">
-  <div class="hero-content">
-   <div class="hero-kicker">The action is live</div>
-   <h1>Every sport.<br><em>One destination.</em></h1>
-   <div class="hero-copy">Find the live action, follow upcoming fixtures and explore sports channels from one streamlined viewing hub.</div>
-   <div class="hero-actions"><a class="hero-cta" href="#live-listings">Explore live events <span>↗</span></a><a class="hero-secondary" href="#sports-listings">Browse all sports</a></div>
-  </div>
-  <div class="hero-visual" aria-hidden="true"><div class="orbit"></div><div class="hero-ball">🏆</div><div class="hero-stat"><strong id="hero-live-count">—</strong><span>Live events now</span></div></div>
- </div>
- <div class="section-intro" id="live-listings"><div><div class="hero-kicker">Your live sports hub</div><h2>Find your next watch</h2><p>Live events first, with fixtures and channels one tap away.</p></div><div class="match-total"><strong id="match-count">—</strong><span>sports listings</span></div></div>
- <div class="sport-rail" id="sport-rail" aria-label="Browse sports"><button class="sport-chip active" data-sport="all">All sports</button></div>
+ <div class="section-head"><div><h1>Live sports</h1><div class="sub">Watch live events, upcoming fixtures and sports channels.</div></div><div class="match-total"><strong id="match-count">—</strong><span>listings</span></div></div>
  <div class="toolbar" id="sports-listings"><div class="search"><input id="search" type="search" placeholder="Search teams, events or competitions…" aria-label="Search sports"></div><button class="filter" data-filter="all">All</button><button class="filter active" data-filter="live">● Live matches</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="channels">Channels</button><select id="sport-filter" class="filter" aria-label="Filter by sport"><option value="all">All sports</option></select></div>
  <div class="grid" id="match-grid"><div class="empty"><strong>Loading sports…</strong>Connecting to the sports feed.</div></div>
 </section>
 </main>
 <footer><div class="wrap footer"><span>© <span id="year"></span> Stream Corner</span><span>Use streams only where authorised in your region.</span><span>Privacy-friendly, anonymised visitor analytics are enabled.</span></div></footer>
-<div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Stream player"><div class="modal-box"><div class="modal-head"><div class="player-brand"><span class="player-brand-mark">▶</span><div><strong>STREAM CORNER</strong><div class="meta" id="player-title">Now playing</div></div><span class="player-live">● ON AIR</span></div><button aria-label="Close player" onclick="closePlayer()">×</button></div><div class="player" id="player-frame"></div><div class="modal-note">If this stream is unavailable or not authorised in your region, use an official broadcaster.</div></div></div>
+<div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Stream player"><div class="modal-box"><div class="modal-head"><strong id="player-title">Now playing</strong><button aria-label="Close player" onclick="closePlayer()">×</button></div><div class="player" id="player-frame"></div><div class="modal-note">If this stream is unavailable or not authorised in your region, use an official broadcaster.</div></div></div>
 <script>
 const API_URL='/api/streams';
 let streams=[],filter='live',selectedSport='all';
@@ -151,12 +166,6 @@ function liveNow(s){
 function safe(v){
  return String(v==null?'':v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 }
-function updateSportRail(){
- const categories=[...new Set(streams.filter(isSport).map(sportName))].sort((a,b)=>a.localeCompare(b));
- const rail=$('#sport-rail');
- rail.innerHTML='<button class="sport-chip '+(selectedSport==='all'?'active':'')+'" data-sport="all">All sports</button>'+categories.map(name=>'<button class="sport-chip '+(selectedSport.toLowerCase()===name.toLowerCase()?'active':'')+'" data-sport="'+safe(name)+'">'+safe(name)+'</button>').join('');
- rail.querySelectorAll('[data-sport]').forEach(button=>button.addEventListener('click',()=>{selectedSport=button.dataset.sport;$('#sport-filter').value=selectedSport;updateSportRail();render();}));
-}
 function render(){
  const q=$('#search').value.trim().toLowerCase();
  const sports=streams.filter(isSport);
@@ -203,7 +212,7 @@ async function loadStreams(){
   sportSelect.innerHTML='<option value="all">All sports</option>'+categories.map(name=>'<option value="'+safe(name)+'">'+safe(name)+'</option>').join('');
   if(categories.some(name=>name.toLowerCase()===previous.toLowerCase()))sportSelect.value=previous;else{selectedSport='all';sportSelect.value='all';}
   status.textContent='SPORTS FEED CONNECTED · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-  dot.classList.remove('off');updateSportRail();render();
+  dot.classList.remove('off');render();
  }catch(error){
   status.textContent='Feed error · '+error.message;dot.classList.add('off');
   $('#match-grid').innerHTML='<div class="empty"><strong>We could not load the match feed</strong>'+safe(error.message)+'</div>';
