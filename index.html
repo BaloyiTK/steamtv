@@ -104,6 +104,7 @@ header{background:#07110f;border-bottom:1px solid var(--line)}
 footer{background:transparent}
 @media(max-width:560px){.section{padding-top:24px}.section h1{font-size:26px}.poster{height:165px}}
 
+ .event-actions{display:flex;gap:8px;align-items:center}.share-event{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:7px;padding:9px 12px;cursor:pointer;font:inherit}.share-event:hover{border-color:#56734f}
 </style>
 </head>
 <body>
@@ -120,6 +121,7 @@ footer{background:transparent}
 <script>
 const API_URL='/api/streams';
 let streams=[],filter='live',selectedSport='all';
+const eventParam=new URLSearchParams(location.search).get('event');
 const $=s=>document.querySelector(s);
 function flattenStreams(data){
  const out=[];
@@ -169,7 +171,7 @@ function safe(v){
 function render(){
  const q=$('#search').value.trim().toLowerCase();
  const sports=streams.filter(isSport);
- const list=sports.filter(s=>selectedSport==='all'||sportName(s).toLowerCase()===selectedSport.toLowerCase()).filter(s=>filter==='all'||(filter==='channels'?isChannel(s):filter==='live'?(!isChannel(s)&&liveNow(s)):(!isChannel(s)&&!liveNow(s)))).filter(s=>!q||[s.name,s.title,s.category_name,s.tag,s.uri_name].join(' ').toLowerCase().includes(q));
+ const list=sports.filter(s=>!eventParam||String(s.id)===eventParam).filter(s=>selectedSport==='all'||sportName(s).toLowerCase()===selectedSport.toLowerCase()).filter(s=>filter==='all'||(filter==='channels'?isChannel(s):filter==='live'?(!isChannel(s)&&liveNow(s)):(!isChannel(s)&&!liveNow(s)))).filter(s=>!q||[s.name,s.title,s.category_name,s.tag,s.uri_name].join(' ').toLowerCase().includes(q));
  $('#match-count').textContent=sports.length;
  if(!list.length){
   $('#match-grid').innerHTML='<div class="empty"><strong>No sports listings in this filter</strong>Try All or check back when more fixtures are listed.</div>';
@@ -181,6 +183,7 @@ function render(){
   const label=channel?'24/7 CHANNEL':live?'<span class=\"live-pulse\"></span>LIVE':'UPCOMING';
   return '<article class="match"><div class="poster">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'<span class="poster-mark">⚽</span>')+'<span class="tag '+(live?'':'upcoming')+'">'+label+'</span></div><div class="match-body"><div class="league">'+safe(s.category_name||'SPORT')+'</div><h3>'+safe(s.name||s.title||'Sports event')+'</h3><div class="meta">'+safe(time)+'</div><div class="match-foot"><span class="meta">'+(channel?'24/7 channel':live?'Live match':'Scheduled event')+'</span><button class="watch" '+(!url?'disabled':'')+' data-stream="'+i+'">'+(url?'Open stream':'Unavailable')+'</button></div></div></article>';
  }).join('');
+ document.querySelectorAll('[data-share]').forEach(button=>button.addEventListener('click',()=>shareEvent(button.dataset.share)));
  document.querySelectorAll('[data-stream]').forEach(button=>button.addEventListener('click',()=>{
   const s=list[Number(button.dataset.stream)],url=s.iframe||'';
   if(!url)return;
@@ -193,6 +196,13 @@ function render(){
   $('#player-frame').append(frame);$('#player-modal').classList.add('open');document.body.style.overflow='hidden';
  }));
 }
+async function shareEvent(id){
+ const link=new URL(location.pathname,location.origin);link.searchParams.set('event',id);
+ const url=link.href;
+ if(navigator.share){try{await navigator.share({title:'Stream Corner event',url});return;}catch(error){if(error.name==='AbortError')return;}}
+ try{await navigator.clipboard.writeText(url);alert('Event link copied.');}
+ catch(error){window.prompt('Copy this event link:',url);}
+}
 function closePlayer(){
  $('#player-modal').classList.remove('open');$('#player-frame').innerHTML='';document.body.style.overflow='';
 }
@@ -204,6 +214,7 @@ async function loadStreams(){
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||data.error||'Feed returned '+response.status);
   streams=flattenStreams(data);
+  if(eventParam){const event=streams.find(s=>String(s.id)===eventParam);if(event){document.title=(event.name||event.title||'Event')+' | Stream Corner';$('#matches h1').textContent=event.name||event.title||'Sports event';$('#matches .sub').textContent='Share this event or open its live stream.';filter='all';}}
   const count=streams.filter(isSport).length;
   const categories=[...new Set(streams.filter(isSport).map(sportName))].sort((a,b)=>a.localeCompare(b));
   const sportSelect=$('#sport-filter'),previous=selectedSport;
