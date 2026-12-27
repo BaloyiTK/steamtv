@@ -22,7 +22,7 @@ footer{border-top:1px solid #ffffff12;padding:22px 0 30px;color:var(--muted);fon
 <main class="wrap">
 <section class="section" id="matches">
  <div class="section-head"><div><h1>Sports streams</h1><div class="sub">Live events and upcoming fixtures across every available sport.</div></div><div class="match-total"><strong id="match-count">—</strong><span>matches</span></div></div>
- <div class="toolbar"><div class="search"><input id="search" type="search" placeholder="Search teams, events or competitions…" aria-label="Search sports"></div><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="live">● Live matches</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="channels">Channels</button><select id="sport-filter" class="filter" aria-label="Filter by sport"><option value="all">All sports</option></select></div>
+ <div class="toolbar"><div class="search"><input id="search" type="search" placeholder="Search teams, events or competitions…" aria-label="Search sports"></div><button class="filter" data-filter="all">All</button><button class="filter active" data-filter="live">● Live matches</button><button class="filter" data-filter="upcoming">Upcoming</button><button class="filter" data-filter="channels">Channels</button><select id="sport-filter" class="filter" aria-label="Filter by sport"><option value="all">All sports</option></select></div>
  <div class="grid" id="match-grid"><div class="empty"><strong>Loading sports…</strong>Connecting to the sports feed.</div></div>
 </section>
 </main>
@@ -30,7 +30,7 @@ footer{border-top:1px solid #ffffff12;padding:22px 0 30px;color:var(--muted);fon
 <div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Stream player"><div class="modal-box"><div class="modal-head"><strong id="player-title">Now playing</strong><button aria-label="Close player" onclick="closePlayer()">×</button></div><div class="player" id="player-frame"></div><div class="modal-note">If this stream is unavailable or not authorised in your region, use an official broadcaster.</div></div></div>
 <script>
 const API_URL='/api/streams';
-let streams=[],filter='all',selectedSport='all';
+let streams=[],filter='live',selectedSport='all';
 const $=s=>document.querySelector(s);
 function flattenStreams(data){
  const out=[];
