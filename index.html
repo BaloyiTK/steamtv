@@ -34,49 +34,101 @@ header{height:76px;border-bottom:1px solid #ffffff12;display:flex;align-items:ce
 <div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Stream player"><div class="modal-box"><div class="modal-head"><strong id="player-title">Now playing</strong><button aria-label="Close player" onclick="closePlayer()">×</button></div><div class="player" id="player-frame"></div><div class="modal-note">If this stream is unavailable or not authorised in your region, close the player and use an official broadcaster.</div></div></div>
 <script>
 const API_URL='/api/streams';
-let streams=[],filter='all',feedInfo={};
+let streams=[],filter='all';
 const $=s=>document.querySelector(s);
-function text(v){return v==null?'':String(v)}
-function flattenStreams(root){
- const found=[],seen=new Set();
- const streamKeys=['iframe','uri_name','starts_at','always_live','poster','stream_url','embed_url'];
- function walk(node,parentCategory='',depth=0){
-  if(depth>9||node==null)return;
-  if(Array.isArray(node)){node.forEach(x=>walk(x,parentCategory,depth+1));return}
-  if(typeof node!=='object')return;
-  const ownCategory=node.category_name||node.category||node.league||node.sport||parentCategory;
-  const looksLikeStream=streamKeys.some(k=>node[k]!==undefined)&&
-    (node.name!==undefined||node.title!==undefined||node.uri_name!==undefined);
-  if(looksLikeStream&&!seen.has(node)){seen.add(node);found.push({...node,category_name:node.category_name||ownCategory||''});return}
-  for(const [key,value] of Object.entries(node)){
-   if(value&&typeof value==='object'){
-    const categoryHint=/category|league|sport/i.test(key)&&!Array.isArray(value)?(value.name||value.title||ownCategory):ownCategory;
-    walk(value,categoryHint||ownCategory,depth+1);
-   }
-  }
- }
- walk(root);
- return found;
+function flattenStreams(data){
+ const out=[];
+ const categories=Array.isArray(data.streams)?data.streams:[];
+ categories.forEach(category=>{
+  const name=String(category.category||category.name||'');
+  if(!Array.isArray(category.streams))return;
+  category.streams.forEach(item=>{
+   out.push({...item,category_name:item.category_name||name});
+  });
+ });
+ return out;
 }
 function isFootball(s){
- const category=text(s.category_name||s.category||s.sport).trim().toLowerCase();
- if(category==='american football'||category==='australian football')return false;
- if(category==='football'||category==='soccer')return true;
- const values=[s.name,s.title,s.event,s.match,s.category_name,s.category,s.sport,s.group,s.tag,s.uri_name,s.league,s.teams,s.description]
-  .filter(Boolean).join(' ').toLowerCase();
- return /soccer|premier league|champions league|laliga|la liga|serie a|bundesliga|ligue 1|fa cup|afcon|caf|fifa|uefa|epl|mls|world cup|carabao|eredivisie|sa premiership|psl|copa del rey|europa league|conference league/.test(values);
+ const category=String(s.category_name||s.category||'').toLowerCase();
+ return category==='football'||category==='soccer';
 }
-function streamTime(s){const raw=s.starts_at||s.start_time||s.start||s.date; if(!raw)return null;const n=Number(raw);const d=new Date(Number.isFinite(n)&&n>1000000000?(n<100000000000?n*1000:n):raw);return isNaN(d)?null:d}
-function liveNow(s){if(s.always_live===true||s.always_live===1||s.is_live===true||s.is_live===1||s.live===true||s.live===1)return true;const now=Date.now(),start=streamTime(s),endRaw=s.ends_at||s.end_time||s.end;const endN=Number(endRaw);const end=endRaw?new Date(Number.isFinite(endN)&&endN>1000000000?(endN<100000000000?endN*1000:endN):endRaw):null;return !!(start&&start.getTime()<=now&&(!end||isNaN(end)||end.getTime()>=now))}
-function escapeHTML(v){return text(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function poster(s){return s.poster||s.image||s.thumbnail||''}
-function streamUrl(s){return s.iframe||s.url||s.stream_url||s.embed_url||''}
-function render(){const q=$('#search').value.trim().toLowerCase();const football=streams.filter(isFootball);const list=football.filter(s=>filter==='all'||(filter==='live'?liveNow(s):!liveNow(s))).filter(s=>!q||[s.name,s.title,s.category_name,s.category,s.tag,s.league,s.teams,s.uri_name].join(' ').toLowerCase().includes(q));$('#match-count').textContent=football.length;$('#match-grid').innerHTML=list.length?list.map((s,i)=>{const live=liveNow(s),src=poster(s),when=streamTime(s),url=streamUrl(s);return '<article class="match"><div class="poster">'+(src?'<img loading="lazy" src="'+escapeHTML(src)+'" alt="" onerror="this.remove()">':'<span class="poster-mark">⚽</span>')+'<span class="tag '+(live?'':'upcoming')+'">'+(live?'● LIVE':'UPCOMING')+'</span></div><div class="match-body"><div class="league">'+escapeHTML(s.category_name||s.category||s.league||'FOOTBALL')</div><h3>'+escapeHTML(s.name||s.title||s.event||'Football match')+'</h3><div class="meta">'+(when?escapeHTML(when.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):'Schedule to be confirmed')+'</div><div class="match-foot"><span class="meta">'+(s.always_live?'Always live':live?'Live now':'Match listing')+'</span><button class="watch" '+(!url?'disabled':'')+' data-stream="'+i+'">'+(url?(live?'Watch now':'Open stream'):'Unavailable')+'</button></div></div></article>'}).join(''):'<div class="empty"><strong>No football listings found</strong>Try another search or check back after the next feed refresh.</div>';document.querySelectorAll('[data-stream]').forEach(b=>b.addEventListener('click',()=>openPlayer(list[Number(b.dataset.stream)])))}
-function openPlayer(s){const url=streamUrl(s);if(!url)return;let parsed;try{parsed=new URL(url,location.href)}catch{return}if(!['http:','https:'].includes(parsed.protocol))return;$('#player-title').textContent=s.name||s.title||'Stream Corner player';$('#player-frame').innerHTML='';const frame=document.createElement('iframe');frame.src=parsed.href;frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='no-referrer-when-downgrade';$('#player-frame').append(frame);$('#player-modal').classList.add('open');document.body.style.overflow='hidden'}
-function closePlayer(){$('#player-modal').classList.remove('open');$('#player-frame').innerHTML='';document.body.style.overflow=''}
-async function loadStreams(){const status=$('#api-status'),dot=$('#status-dot');status.textContent='Loading match feed…';try{const res=await fetch(API_URL,{headers:{Accept:'application/json'},cache:'no-store'});const data=await res.json();if(!res.ok)throw Error(data.detail||data.error||'Feed returned '+res.status);streams=flattenStreams(data);feedInfo=data;const footballCount=streams.filter(isFootball).length;status.textContent=streams.length+' feed items · '+footballCount+' football · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});dot.classList.remove('off');render();if(!streams.length)$('#match-grid').innerHTML='<div class="empty"><strong>The feed connected but returned no stream records</strong>We are checking the provider response format.</div>';else if(!footballCount)$('#match-grid').innerHTML='<div class="empty"><strong>Feed connected, but no football categories were identified</strong>Received '+streams.length+' stream records. The provider may label football channels differently.</div>'}catch(err){status.textContent='Feed error · '+err.message;dot.classList.add('off');$('#match-grid').innerHTML='<div class="empty"><strong>We could not load the match feed</strong>'+escapeHTML(err.message)+'<br>Please try again shortly.</div>';console.error('Stream Corner feed:',err)}}
-document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()}));
-document.querySelectorAll('[data-filter-link]').forEach(a=>a.addEventListener('click',()=>{filter=a.dataset.filterLink;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x.dataset.filter===filter));render()}));
-$('#search').addEventListener('input',render);$('#player-modal').addEventListener('click',e=>{if(e.target===$('#player-modal'))closePlayer()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});$('#year').textContent=new Date().getFullYear();loadStreams();setInterval(loadStreams,60000);
+function dateOf(s){
+ const value=s.starts_at||s.start_time||s.start||s.date;
+ if(!value)return null;
+ const n=Number(value);
+ const d=new Date(Number.isFinite(n)&&n>1000000000?(n<100000000000?n*1000:n):value);
+ return Number.isNaN(d.getTime())?null:d;
+}
+function liveNow(s){
+ if(s.always_live===true||s.always_live===1||s.is_live===true||s.is_live===1||s.live===true||s.live===1)return true;
+ const start=dateOf(s);
+ const endValue=s.ends_at||s.end_time||s.end;
+ const n=Number(endValue);
+ const end=endValue?new Date(Number.isFinite(n)&&n>1000000000?(n<100000000000?n*1000:n):endValue):null;
+ return !!(start&&start.getTime()<=Date.now()&&(!end||Number.isNaN(end.getTime())||end.getTime()>=Date.now()));
+}
+function safe(v){
+ return String(v==null?'':v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+}
+function render(){
+ const q=$('#search').value.trim().toLowerCase();
+ const football=streams.filter(isFootball);
+ const list=football.filter(s=>filter==='all'||(filter==='live'?liveNow(s):!liveNow(s))).filter(s=>!q||[s.name,s.title,s.category_name,s.tag,s.uri_name].join(' ').toLowerCase().includes(q));
+ $('#match-count').textContent=football.length;
+ if(!list.length){
+  $('#match-grid').innerHTML='<div class="empty"><strong>No football listings in this filter</strong>Try All or check back when more fixtures are listed.</div>';
+  return;
+ }
+ $('#match-grid').innerHTML=list.map((s,i)=>{
+  const live=liveNow(s),when=dateOf(s),poster=s.poster||'',url=s.iframe||s.url||s.stream_url||s.embed_url||'';
+  const time=when?when.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Schedule to be confirmed';
+  return '<article class="match"><div class="poster">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'<span class="poster-mark">⚽</span>')+'<span class="tag '+(live?'':'upcoming')+'">'+(live?'● LIVE':'UPCOMING')+'</span></div><div class="match-body"><div class="league">'+safe(s.category_name||'FOOTBALL')+'</div><h3>'+safe(s.name||s.title||'Football match')+'</h3><div class="meta">'+safe(time)+'</div><div class="match-foot"><span class="meta">'+(live?'Live now':'Match listing')+'</span><button class="watch" '+(!url?'disabled':'')+' data-stream="'+i+'">'+(url?'Open stream':'Unavailable')+'</button></div></div></article>';
+ }).join('');
+ document.querySelectorAll('[data-stream]').forEach(button=>button.addEventListener('click',()=>{
+  const s=list[Number(button.dataset.stream)],url=s.iframe||s.url||s.stream_url||s.embed_url||'';
+  if(!url)return;
+  const parsed=new URL(url,location.href);
+  if(parsed.protocol!=='https:'&&parsed.protocol!=='http:')return;
+  $('#player-title').textContent=s.name||s.title||'Stream Corner player';
+  $('#player-frame').innerHTML='';
+  const frame=document.createElement('iframe');
+  frame.src=parsed.href;frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;
+  $('#player-frame').append(frame);$('#player-modal').classList.add('open');document.body.style.overflow='hidden';
+ }));
+}
+function closePlayer(){
+ $('#player-modal').classList.remove('open');$('#player-frame').innerHTML='';document.body.style.overflow='';
+}
+async function loadStreams(){
+ const status=$('#api-status'),dot=$('#status-dot');
+ status.textContent='Loading match feed…';
+ try{
+  const response=await fetch(API_URL,{headers:{Accept:'application/json'},cache:'no-store'});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.detail||data.error||'Feed returned '+response.status);
+  streams=flattenStreams(data);
+  const count=streams.filter(isFootball).length;
+  status.textContent=streams.length+' feed items · '+count+' football · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  dot.classList.remove('off');render();
+ }catch(error){
+  status.textContent='Feed error · '+error.message;dot.classList.add('off');
+  $('#match-grid').innerHTML='<div class="empty"><strong>We could not load the match feed</strong>'+safe(error.message)+'</div>';
+ }
+}
+document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+ filter=button.dataset.filter;
+ document.querySelectorAll('[data-filter]').forEach(item=>item.classList.toggle('active',item===button));
+ render();
+}));
+document.querySelectorAll('[data-filter-link]').forEach(link=>link.addEventListener('click',()=>{
+ filter=link.dataset.filterLink;
+ document.querySelectorAll('[data-filter]').forEach(item=>item.classList.toggle('active',item.dataset.filter===filter));
+ render();
+}));
+$('#search').addEventListener('input',render);
+$('#player-modal').addEventListener('click',event=>{if(event.target===$('#player-modal'))closePlayer();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closePlayer();});
+$('#year').textContent=new Date().getFullYear();
+loadStreams();setInterval(loadStreams,60000);
 </script>
 </body></html>
