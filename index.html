@@ -59,12 +59,15 @@ function flattenStreams(root){
  return found;
 }
 function isFootball(s){
+ const category=text(s.category_name||s.category||s.sport).trim().toLowerCase();
+ if(category==='american football'||category==='australian football')return false;
+ if(category==='football'||category==='soccer')return true;
  const values=[s.name,s.title,s.event,s.match,s.category_name,s.category,s.sport,s.group,s.tag,s.uri_name,s.league,s.teams,s.description]
   .filter(Boolean).join(' ').toLowerCase();
- return /football|soccer|premier league|champions league|laliga|la liga|serie a|bundesliga|ligue 1|fa cup|afcon|caf|fifa|uefa|epl|mls|world cup|carabao|eredivisie|sa premiership|psl|copa del rey|europa league|conference league|national league|cup qualifier/.test(values);
+ return /soccer|premier league|champions league|laliga|la liga|serie a|bundesliga|ligue 1|fa cup|afcon|caf|fifa|uefa|epl|mls|world cup|carabao|eredivisie|sa premiership|psl|copa del rey|europa league|conference league/.test(values);
 }
 function streamTime(s){const raw=s.starts_at||s.start_time||s.start||s.date; if(!raw)return null;const n=Number(raw);const d=new Date(Number.isFinite(n)&&n>1000000000?(n<100000000000?n*1000:n):raw);return isNaN(d)?null:d}
-function liveNow(s){if(s.always_live===true||s.is_live===true||s.live===true)return true;const now=Date.now(),start=streamTime(s),endRaw=s.ends_at||s.end_time||s.end;const endN=Number(endRaw);const end=endRaw?new Date(Number.isFinite(endN)&&endN>1000000000?(endN<100000000000?endN*1000:endN):endRaw):null;return !!(start&&start.getTime()<=now&&(!end||isNaN(end)||end.getTime()>=now))}
+function liveNow(s){if(s.always_live===true||s.always_live===1||s.is_live===true||s.is_live===1||s.live===true||s.live===1)return true;const now=Date.now(),start=streamTime(s),endRaw=s.ends_at||s.end_time||s.end;const endN=Number(endRaw);const end=endRaw?new Date(Number.isFinite(endN)&&endN>1000000000?(endN<100000000000?endN*1000:endN):endRaw):null;return !!(start&&start.getTime()<=now&&(!end||isNaN(end)||end.getTime()>=now))}
 function escapeHTML(v){return text(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function poster(s){return s.poster||s.image||s.thumbnail||''}
 function streamUrl(s){return s.iframe||s.url||s.stream_url||s.embed_url||''}
