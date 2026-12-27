@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07110f">
-<title>Stream Corner — Football streams</title>
-<meta name="description" content="Find live football streams and upcoming fixtures in one place.">
+<title>Stream Corner — Live sports streams</title>
+<meta name="description" content="Find live sports streams and upcoming fixtures in one place.">
 <style>
 :root{color-scheme:dark;--bg:#07110f;--panel:#101d19;--panel2:#14231e;--line:#24372f;--muted:#91a49a;--text:#f2f7f3;--green:#b7f36b;--green2:#83cf45;--red:#ff6464}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#18382b 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}button{cursor:pointer}.wrap{width:min(1200px,calc(100% - 40px));margin:auto}
@@ -21,16 +21,16 @@ footer{border-top:1px solid #ffffff12;padding:22px 0 30px;color:var(--muted);fon
 <header><div class="wrap nav"><a class="brand" href="#"><span class="logo">▶</span>STREAM CORNER</a><div class="header-actions"><span class="status"><span class="dot" id="status-dot"></span><span id="api-status">Connecting…</span></span><button class="refresh" id="refresh-button" aria-label="Refresh matches" title="Refresh matches">↻</button></div></div></header>
 <main class="wrap">
 <section class="section" id="matches">
- <div class="section-head"><div><h1>Football streams</h1><div class="sub">Live matches and upcoming kick-offs.</div></div><div class="match-total"><strong id="match-count">—</strong><span>matches</span></div></div>
- <div class="toolbar"><div class="search"><input id="search" type="search" placeholder="Search teams or competitions…" aria-label="Search matches"></div><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="live">● Live</button><button class="filter" data-filter="upcoming">Upcoming</button></div>
- <div class="grid" id="match-grid"><div class="empty"><strong>Loading matches…</strong>Connecting to the football feed.</div></div>
+ <div class="section-head"><div><h1>Sports streams</h1><div class="sub">Live events and upcoming fixtures across every available sport.</div></div><div class="match-total"><strong id="match-count">—</strong><span>matches</span></div></div>
+ <div class="toolbar"><div class="search"><input id="search" type="search" placeholder="Search teams, events or competitions…" aria-label="Search sports"></div><button class="filter active" data-filter="all">All</button><button class="filter" data-filter="live">● Live</button><button class="filter" data-filter="upcoming">Upcoming</button><select id="sport-filter" class="filter" aria-label="Filter by sport"><option value="all">All sports</option></select></div>
+ <div class="grid" id="match-grid"><div class="empty"><strong>Loading sports…</strong>Connecting to the sports feed.</div></div>
 </section>
 </main>
 <footer><div class="wrap footer"><span>© <span id="year"></span> Stream Corner</span><span>Use streams only where authorised in your region.</span></div></footer>
 <div class="modal" id="player-modal" role="dialog" aria-modal="true" aria-label="Stream player"><div class="modal-box"><div class="modal-head"><strong id="player-title">Now playing</strong><button aria-label="Close player" onclick="closePlayer()">×</button></div><div class="player" id="player-frame"></div><div class="modal-note">If this stream is unavailable or not authorised in your region, use an official broadcaster.</div></div></div>
 <script>
 const API_URL='/api/streams';
-let streams=[],filter='all';
+let streams=[],filter='all',selectedSport='all';
 const $=s=>document.querySelector(s);
 function flattenStreams(data){
  const out=[];
@@ -44,10 +44,9 @@ function flattenStreams(data){
  });
  return out;
 }
-function isFootball(s){
- const category=String(s.category_name||s.category||'').toLowerCase();
- return category==='football'||category==='soccer';
-}
+function sportName(s){return String(s.category_name||s.category||'Other').trim();}
+const NON_SPORT_CATEGORIES=new Set(['24/7 streams','miscellaneous','news','entertainment']);
+function isSport(s){return !NON_SPORT_CATEGORIES.has(sportName(s).toLowerCase());}
 function dateOf(s){
  const value=s.starts_at||s.start_time||s.start||s.date;
  if(!value)return null;
@@ -68,17 +67,17 @@ function safe(v){
 }
 function render(){
  const q=$('#search').value.trim().toLowerCase();
- const football=streams.filter(isFootball);
- const list=football.filter(s=>filter==='all'||(filter==='live'?liveNow(s):!liveNow(s))).filter(s=>!q||[s.name,s.title,s.category_name,s.tag,s.uri_name].join(' ').toLowerCase().includes(q));
- $('#match-count').textContent=football.length;
+ const sports=streams.filter(isSport);
+ const list=sports.filter(s=>selectedSport==='all'||sportName(s).toLowerCase()===selectedSport.toLowerCase()).filter(s=>filter==='all'||(filter==='live'?liveNow(s):!liveNow(s))).filter(s=>!q||[s.name,s.title,s.category_name,s.tag,s.uri_name].join(' ').toLowerCase().includes(q));
+ $('#match-count').textContent=sports.length;
  if(!list.length){
-  $('#match-grid').innerHTML='<div class="empty"><strong>No football listings in this filter</strong>Try All or check back when more fixtures are listed.</div>';
+  $('#match-grid').innerHTML='<div class="empty"><strong>No sports listings in this filter</strong>Try All or check back when more fixtures are listed.</div>';
   return;
  }
  $('#match-grid').innerHTML=list.map((s,i)=>{
   const live=liveNow(s),when=dateOf(s),poster=s.poster||'',url=s.iframe||s.url||s.stream_url||s.embed_url||'';
   const time=when?when.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Schedule to be confirmed';
-  return '<article class="match"><div class="poster">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'<span class="poster-mark">⚽</span>')+'<span class="tag '+(live?'':'upcoming')+'">'+(live?'● LIVE':'UPCOMING')+'</span></div><div class="match-body"><div class="league">'+safe(s.category_name||'FOOTBALL')+'</div><h3>'+safe(s.name||s.title||'Football match')+'</h3><div class="meta">'+safe(time)+'</div><div class="match-foot"><span class="meta">'+(live?'Live now':'Match listing')+'</span><button class="watch" '+(!url?'disabled':'')+' data-stream="'+i+'">'+(url?'Open stream':'Unavailable')+'</button></div></div></article>';
+  return '<article class="match"><div class="poster">'+(poster?'<img loading="lazy" src="'+safe(poster)+'" alt="">':'<span class="poster-mark">⚽</span>')+'<span class="tag '+(live?'':'upcoming')+'">'+(live?'● LIVE':'UPCOMING')+'</span></div><div class="match-body"><div class="league">'+safe(s.category_name||'SPORT')+'</div><h3>'+safe(s.name||s.title||'Sports event')+'</h3><div class="meta">'+safe(time)+'</div><div class="match-foot"><span class="meta">'+(live?'Live now':'Match listing')+'</span><button class="watch" '+(!url?'disabled':'')+' data-stream="'+i+'">'+(url?'Open stream':'Unavailable')+'</button></div></div></article>';
  }).join('');
  document.querySelectorAll('[data-stream]').forEach(button=>button.addEventListener('click',()=>{
   const s=list[Number(button.dataset.stream)],url=s.iframe||s.url||s.stream_url||s.embed_url||'';
@@ -103,8 +102,12 @@ async function loadStreams(){
   const data=await response.json();
   if(!response.ok)throw new Error(data.detail||data.error||'Feed returned '+response.status);
   streams=flattenStreams(data);
-  const count=streams.filter(isFootball).length;
-  status.textContent=streams.length+' feed items · '+count+' football · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const count=streams.filter(isSport).length;
+  const categories=[...new Set(streams.filter(isSport).map(sportName))].sort((a,b)=>a.localeCompare(b));
+  const sportSelect=$('#sport-filter'),previous=selectedSport;
+  sportSelect.innerHTML='<option value="all">All sports</option>'+categories.map(name=>'<option value="'+safe(name)+'">'+safe(name)+'</option>').join('');
+  if(categories.some(name=>name.toLowerCase()===previous.toLowerCase()))sportSelect.value=previous;else{selectedSport='all';sportSelect.value='all';}
+  status.textContent=streams.length+' feed items · '+count+' sports events · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   dot.classList.remove('off');render();
  }catch(error){
   status.textContent='Feed error · '+error.message;dot.classList.add('off');
@@ -122,6 +125,7 @@ document.querySelectorAll('[data-filter-link]').forEach(link=>link.addEventListe
  render();
 }));
 $('#search').addEventListener('input',render);
+$('#sport-filter').addEventListener('change',event=>{selectedSport=event.target.value;render();});
 $('#player-modal').addEventListener('click',event=>{if(event.target===$('#player-modal'))closePlayer();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closePlayer();});
 $('#year').textContent=new Date().getFullYear();
